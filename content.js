@@ -1,4 +1,4 @@
-// Порядок карточек соответствует иллюстрациям в assets/items.webp.
+// Поле id задаёт адрес карточки и имя её иконки в assets/status.
 const entries = [
   {
     id: 'otravlenie', title: 'Отравление', tone: '174, 109, 239', stage: 1,

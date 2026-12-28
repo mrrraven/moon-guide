@@ -48,7 +48,7 @@ $('#menu').onclick=ev=>{
 };
 const junior='Любой Лунный жрец';
 const senior='Верховный жрец (ВЖ) или его советник (СВЖ)';
-const art=e=>`<span aria-hidden="true" class="art art${entries.indexOf(e)}"></span>`;
+const art=e=>`<img class="art" src="assets/status/${e.id}.svg" alt="" width="96" height="96">`;
 const bookmark=e=>`<button class="save icon" data-save="${e.id}" aria-pressed="${saved.has(e.id)}" title="${saved.has(e.id)?'Убрать из избранного':'В избранное'}" aria-label="Избранное · ${e.title}">${icon('bookmark')}</button>`;
 function card(e){
  return `<article class="card" style="--tone:${e.tone}">
