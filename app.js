@@ -51,8 +51,9 @@ const senior='Верховный жрец (ВЖ) или его советник 
 const art=e=>`<img class="art" src="assets/status/${e.id}.svg" alt="" width="96" height="96">`;
 const bookmark=e=>`<button class="save icon" data-save="${e.id}" aria-pressed="${saved.has(e.id)}" title="${saved.has(e.id)?'Убрать из избранного':'В избранное'}" aria-label="Избранное · ${e.title}">${icon('bookmark')}</button>`;
 function card(e){
+ const gradient=(location.hash==='#favorites'?'saved-':'guide-')+e.id;
  return `<article class="card" style="--tone:${e.tone}">
- <a href="#${e.id}">${art(e)}<div><h2>${e.title}</h2><p>${e.desc}</p></div></a>
+ <a href="#${e.id}">${typeof cardIcons==='undefined'?art(e):cardIcons[e.id](gradient)}<div><h2>${e.title}</h2><p>${e.desc}</p></div></a>
  ${bookmark(e)}</article>`;
 }
 const norm=s=>s.toLowerCase().replaceAll('ё','е').replace(/[^a-zа-я0-9]+/g,' ').trim();
@@ -228,7 +229,7 @@ const priestPage=`<div class="priest-lead">
 const treatment=`<div class="eligibility">
  <div><h2>Кому доступно лечение</h2>
  <p>Если у вашего кота лунный запах, то начиная с должности ученика он получает лечение <strong>без дополнительных требований</strong>.</p>
- <p>Племя Луны, племя Солнца и Морское племя относятся к <strong>Морской Вселенной (МВ)</strong>. Игроки из племени Солнца и Морского племени <strong>лечатся у себя дома</strong>.</p>
+ <p>Игроки из племени Солнца и Морского племени <strong>лечатся у себя дома</strong>.</p>
  <p>Переходящим одиночкам стоит уточнить условия у <a href="#priests">Лунных жрецов</a>.</p></div>
  <img src="assets/treatment.png" width="236" height="171" alt=""></div>
  <h2>Гости из Озёрной Вселенной (ОВ)</h2>

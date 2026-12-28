@@ -67,9 +67,61 @@ kbd{border:1px solid var(--line);background:var(--panel);width:26px;border-radiu
 .save:hover,.save[aria-pressed=true]{color:var(--accent);opacity:1}
 .save[aria-pressed=true] svg{fill:currentColor}
 @media(hover:hover){
- .card:hover{transform:translateY(-3px);border-color:rgba(var(--tone),.65);box-shadow:0 8px 20px #07081420}
- .card:hover .art{transform:scale(1.06) rotate(-3deg)}
+ .card:hover{border-color:rgba(var(--tone),.65);box-shadow:0 8px 20px #07081420}
 }
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+ .card:hover{transform:translateY(-3px)}
+}
+@media (prefers-reduced-motion:no-preference){
+
+ .card .art :is(.vial,.bubbles circle,.rising,.cat-nod,.breath,.crest,.spray,.bone-top,.bone-bottom,.impact,.scratches path,.blood-drop,.tick,.legs path){
+  transform-box:fill-box;transform-origin:center;
+ }
+ .card:is(:hover,:has(>a:focus-visible)) .vial{animation:tilt-vial .82s ease-in-out}
+ .card:is(:hover,:has(>a:focus-visible)) :is(.bubbles circle,.rising){animation:bubble .62s var(--stagger,0s) ease-out}
+ .bubbles circle:nth-child(2){--stagger:.08s}
+ .bubbles circle:nth-child(3){--stagger:.16s}
+ .card:is(:hover,:has(>a:focus-visible)) .cat-nod{animation:cat-nod .68s ease-in-out;transform-origin:30% 90%}
+ .card:is(:hover,:has(>a:focus-visible)) .breath{animation:exhale .72s ease-out;transform-origin:left center}
+ .card:is(:hover,:has(>a:focus-visible)) .crest{animation:swell .85s ease-in-out;transform-origin:50% 95%}
+ .card:is(:hover,:has(>a:focus-visible)) .spray{animation:splash .6s .12s ease-out}
+ .card:is(:hover,:has(>a:focus-visible)) :is(.bone-top,.bone-bottom){animation:bone-snap .66s ease-in-out}
+ .bone-top{--split:-5px;--bend:5deg}
+ .bone-bottom{--split:5px;--bend:-5deg}
+ .card:is(:hover,:has(>a:focus-visible)) .impact{animation:crack .64s ease-out}
+ .card:is(:hover,:has(>a:focus-visible)) .scratches path{animation:claw .46s var(--stagger,0s) ease-out}
+ .scratches path:nth-child(2){--stagger:.075s}
+ .scratches path:nth-child(3){--stagger:.15s}
+ .card:is(:hover,:has(>a:focus-visible)) .blood-drop{animation:drip .63s .12s ease-in-out;transform-origin:50% 0}
+ .card:is(:hover,:has(>a:focus-visible)) .tick{animation:scurry .73s ease-in-out}
+ .card:is(:hover,:has(>a:focus-visible)) .legs path:nth-child(-n+2){animation:step .16s ease-in-out 4}
+ .legs path:nth-child(2){--step:-6deg}
+}
+@keyframes tilt-vial{28%{transform:rotate(-11deg)}58%{transform:rotate(6deg)}80%{transform:rotate(-2deg)}}
+@keyframes bubble{
+ 50%{transform:translate(-3px,-10px) scale(1.12);opacity:1}
+ 66%{transform:translate(-5px,-15px) scale(.5);opacity:0}
+ 67%{transform:translateY(4px) scale(.4);opacity:0}
+}
+@keyframes cat-nod{20%{transform:rotate(-5deg)}38%{transform:rotate(6deg)}65%{transform:rotate(-2deg)}}
+@keyframes exhale{
+ 20%{transform:scale(.5);opacity:.35}
+ 55%{transform:translate(6px,-2px) scale(1.08);opacity:1}
+ 72%{transform:translate(9px,-3px);opacity:0}
+ 73%{transform:scale(.7);opacity:0}
+}
+@keyframes swell{30%{transform:translateX(-3px) scale(.94,1.13)}62%{transform:translateX(4px) scale(1.05,.91)}}
+@keyframes splash{48%{transform:translateY(-9px) scaleX(1.12)}68%{opacity:.3}}
+@keyframes bone-snap{
+ 20%{transform:translateY(calc(var(--split) * -.4))}
+ 38%{transform:translateY(var(--split)) rotate(var(--bend))}
+ 72%{transform:translateY(-.5px)}
+}
+@keyframes crack{20%{opacity:.15;transform:scale(.7)}42%{opacity:1;transform:scale(1.25)}}
+@keyframes claw{25%{transform:translate(4px,-5px);opacity:.35}53%{transform:translate(-3px,3px);filter:brightness(1.5)}}
+@keyframes drip{32%{transform:scale(.85,1.16)}62%{transform:scale(1.12,.91)}}
+@keyframes scurry{28%{transform:translate(3px,-5px) rotate(6deg)}58%{transform:translate(-2px,-3px) rotate(-5deg)}}
+@keyframes step{50%{transform:rotate(var(--step,6deg))}}
 footer{margin-top:auto;padding:38px 0 26px}
 .divider{color:var(--gold);gap:20px;opacity:.72}
 .divider:before,.divider:after{content:'';height:1px;background:var(--line);flex:1}
