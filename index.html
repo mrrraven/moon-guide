@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e111f">
+  <title>Болезни и недуги · Племя Луны</title>
+  <meta name="description" content="Игровая памятка Племени Луны. Как распознать недуг у персонажа, что делать и к кому обратиться за лечением.">
+  <link rel="icon" href="assets/moon.svg">
+  <link rel="preload" href="assets/fonts/lora-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script>try {if(localStorage.getItem('moon-theme')==='light')document.documentElement.dataset.theme='light'}catch{}</script>
+  <script defer src="content.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap top">
+      <a class="brand" href="#home"><img src="assets/moon.svg" alt="" width="36" height="36">Племя Луны</a>
+      <nav aria-label="Основное меню">
+        <a href="#home" data-icon="book">Справочник</a>
+        <a href="#lecenie" data-icon="leaf">Как проходит лечение</a>
+        <a href="#favorites" data-icon="bookmark">Избранное</a>
+      </nav>
+      <button id="theme" class="icon" aria-label="Светлая тема"></button>
+      <button id="menu" class="icon" data-icon="menu" aria-expanded="false" aria-label="Меню"></button>
+    </div>
+  </header>
+  <main id="home">
+    <div class="landscape" aria-hidden="true"></div>
+    <div class="wrap">
+      <div class="hero">
+        <img class="banner" src="assets/banner.png" width="800" height="295" alt="Эмблема Племени Луны">
+        <h1><i></i>Болезни и недуги<i></i></h1>
+        <div class="search" role="search">
+          <span data-icon="search"></span>
+          <input type="search" aria-label="Поиск по справочнику" placeholder="Найти недуг или симптом…" autocomplete="off" id="q">
+          <kbd>/</kbd><button id="clear" data-icon="close" class="icon" aria-label="Очистить поиск" hidden></button>
+        </div>
+      </div>
+      <noscript>Для поиска и просмотра карточек включите JavaScript или откройте <a href="https://refresher.carrd.co/">исходную памятку</a>.</noscript>
+      <section class="grid" aria-label="Список недугов" aria-live="polite"></section>
+    </div>
+  </main>
+  <main id="page" hidden></main>
+  <footer class="wrap">
+    <div class="divider"><span data-icon="paw"></span></div>
+    <div class="foot"><span>Племя Луны <b>·</b> Игровая памятка</span><a href="#about" data-icon="info">О справочнике</a></div>
+  </footer>
+  <div id="notice" role="status"></div>
+</body>
+</html>
