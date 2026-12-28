@@ -92,6 +92,22 @@ const guestRules={
  krovotechenie:guestInjuries, utoplenie:guestInjuries,
  perelomi:'Костоправы выдают без ограничений. Напишите любому Лунному жрецу (ЛЖ).'
 };
+const villageInjuries='Посетите 2 паутинника или сдайте паутину либо необходимую траву.';
+const villageOutside='Посетите 3 паутинника или сдайте паутину либо необходимую траву.';
+const villageRules={
+ kashel:'При кашле решение о лечении принимают индивидуально. Уточните у жреца, смогут ли вам помочь.',
+ perelomi:'Костоправы выдают без требований.',
+ otravlenie:'Отравление при нырянии или осмотре расщелин на территории Луны лечат без требований.',
+ krovotechenie:villageInjuries, utoplenie:villageInjuries
+};
+function villageHint(id,place){
+ if(id==='perelomi')return villageRules[id];
+ if(place==='outside'||place==='item')return villageOutside;
+ if(place==='local')return villageRules[id];
+ const local=['krovotechenie','utoplenie'].includes(id)?'Если травма получена на территории Луны, посетите 2 паутинника или сдайте паутину либо необходимую траву.':villageRules[id];
+ const outside=id==='otravlenie'?'При отравлении от предметов или вне территории Луны':'Если недуг получен вне территории Луны,';
+ return local+' '+outside+' посетите 3 паутинника или сдайте паутину либо необходимую траву.';
+}
 function request(e){
  const age=e.id==='perelomi', poison=e.id==='otravlenie', parasites=e.id==='blohi', kitten=poison||e.id==='kashel';
  return `<section class="request">
@@ -100,6 +116,7 @@ function request(e){
  <p>Напишите в ЛС или ВК. Представьтесь и укажите текущий процент здоровья из игры. ${e.tell||''}</p>
  ${trialRules[e.id]?`<details><summary>Условия для котов на ИС</summary><p>${trialRules[e.id]}</p></details>`:''}
  ${guestRules[e.id]?`<details><summary>Условия для гостей ОВ</summary><p>${guestRules[e.id]}</p></details>`:''}
+ ${villageRules[e.id]?`<details><summary>Условия для гостей из Деревни</summary><p>${villageHint(e.id)}</p></details>`:''}
  ${kitten?`<details><summary>Требования для котят</summary>${kittenRules}<p>Приложите скриншоты активности и БУ.</p></details>`:''}
  <details><summary>Составить запрос на лечение</summary>
  <form autocomplete="off">
@@ -110,10 +127,17 @@ function request(e){
  ${poison?'<label>Причина, если известна<input name="cause" maxlength="110" placeholder="Например, укус змеи"></label>':''}
  </div>
  <div class="fields"><label>Здоровье, %<input name="hp" type="number" step="any" min="0" max="100" placeholder="Например, 85" required></label>
- ${trialRules[e.id]||guestRules[e.id]?`<label>Условия лечения<select name="status"><option value="default">Общие условия</option>
+ ${trialRules[e.id]||guestRules[e.id]||villageRules[e.id]?`<label>Условия лечения<select name="status"><option value="default">Общие условия</option>
  ${kitten?'<option value="kitten">Котёнок</option>':''}
  ${trialRules[e.id]?'<option value="trial">Персонаж на ИС</option>':''}
- ${guestRules[e.id]?'<option value="guest">Гость из ОВ</option>':''}</select></label>`:''}</div>
+ ${guestRules[e.id]?'<option value="guest">Гость из ОВ</option>':''}
+ ${villageRules[e.id]?'<option value="village">Гость из Деревни</option>':''}</select></label>`:''}</div>
+ ${villageRules[e.id]&&!age?`<div class="fields village-place" hidden><label>${poison?'Как возникло отравление?':'Где возник недуг?'}
+ <select name="place"><option value="">Не знаю / другой случай</option>
+ <option value="local">${poison?'Ныряние или расщелины на территории Луны':'На территории Луны'}</option>
+ ${poison?'<option value="item">От предметов</option>':''}
+ <option value="outside">Вне территории Луны</option>
+ </select></label></div>`:''}
  <p class="reminder" hidden></p>
  <output></output><button class="btn">${icon('copy')}Скопировать запрос</button>
  <p class="hint">Отправьте скопированный текст жрецу в ЛС или ВК.</p></form>
@@ -128,14 +152,18 @@ function setupForm(e){
  function preview(){
   const data=new FormData(f), hp=data.get('hp'), age=data.get('age'), cause=data.get('cause')?.trim();
   const status=data.get('status'), kitten=status==='kitten', trial=status==='trial', guest=status==='guest';
+  const village=status==='village', place=village?data.get('place'):'';
+  const locationField=f.querySelector('.village-place');
+  if(locationField)locationField.hidden=!village;
+  const locationText=place==='local'?' на территории Луны':place==='outside'?' вне территории Луны':place==='item'?' от предметов':'';
   const name=data.get('character').trim();
   const issue=data.get('pest')||(e.id==='utoplenie'?'Травмы от утопления':e.title);
   const reminder=f.querySelector('.reminder');
-  reminder.textContent=guest?guestRules[e.id]:trial?trialRules[e.id]:kitten?'Приложите к сообщению скриншоты активности и боевых умений.':'';
+  reminder.textContent=village?villageHint(e.id,place):guest?guestRules[e.id]:trial?trialRules[e.id]:kitten?'Приложите к сообщению скриншоты активности и боевых умений.':'';
   reminder.hidden=!reminder.textContent;
-  $('output').textContent='Здравствуйте! Я '+(name||'[имя персонажа]')+(guest?' из Озёрной Вселенной':kitten?', котёнок':trial?', прохожу ИС':'')+'. У меня '+issue.toLowerCase()+'.'+
+  $('output').textContent='Здравствуйте! Я '+(name||'[имя персонажа]')+(village?' из Деревни':guest?' из Озёрной Вселенной':kitten?', котёнок':trial?', прохожу ИС':'')+'. У меня '+issue.toLowerCase()+locationText+'.'+
    (hp?' Здоровье — '+hp+'%.':'')+(cause?' Причина — '+cause+'.':'')+(age?' Возраст в лунах — '+age+'.':'')+
-   (kitten?' Прикладываю скриншоты активности и БУ.':'')+' Подскажите, пожалуйста, когда можно получить '+((trial||guest)&&e.id==='perelomi'?'костоправ':'лечение')+'?';
+   (kitten?' Прикладываю скриншоты активности и БУ.':'')+' Подскажите, пожалуйста, когда можно получить '+((trial||guest||village)&&e.id==='perelomi'?'костоправ':'лечение')+'?';
  }
  f.oninput=preview; preview();
  f.onsubmit=ev=>{ev.preventDefault();copy($('output').textContent)};
@@ -200,13 +228,21 @@ const priestPage=`<div class="priest-lead">
 const treatment=`<div class="eligibility">
  <div><h2>Кому доступно лечение</h2>
  <p>Если у вашего кота лунный запах, то начиная с должности ученика он получает лечение <strong>без дополнительных требований</strong>.</p>
- <p>Племя Луны, племя Солнца и Морское племя относятся к <strong>Морской Вселенной (МВ)</strong>. Условия для соседей по МВ и переходящих одиночек уточняйте у <a href="#priests">Лунных жрецов</a>.</p></div>
+ <p>Племя Луны, племя Солнца и Морское племя относятся к <strong>Морской Вселенной (МВ)</strong>. Игроки из племени Солнца и Морского племени <strong>лечатся у себя дома</strong>.</p>
+ <p>Переходящим одиночкам стоит уточнить условия у <a href="#priests">Лунных жрецов</a>.</p></div>
  <img src="assets/treatment.png" width="236" height="171" alt=""></div>
  <h2>Гости из Озёрной Вселенной (ОВ)</h2>
  <ul>
  <li><a href="#otravlenie">Отравление</a> и <a href="#kashel">кашель</a> лечат все Лунные жрецы (ЛЖ) и ученики Луны (УЛ) <strong>при наличии трав</strong>. Если трав мало, в первую очередь лечат котов племени Луны.</li>
  <li>При <a href="#utoplenie">травмах от утопления</a> и <a href="#krovotechenie">ранах</a> лечение доступно <strong>от 80% здоровья</strong>. Обратитесь к Верховному жрецу (ВЖ) или его советнику (СВЖ).</li>
  <li>При <a href="#perelomi">переломе</a> любой Лунный жрец выдаёт костоправ <strong>без ограничений</strong>.</li>
+ </ul>
+ <h2>Гости из Деревни</h2>
+ <ul>
+ <li><strong>Без требований</strong> выдают <a href="#perelomi">костоправы</a> и лечат <a href="#otravlenie">отравление</a>, если оно возникло при нырянии или осмотре расщелин на территории Луны.</li>
+ <li>При <a href="#kashel">кашле</a> решение о лечении принимают индивидуально.</li>
+ <li>При <a href="#krovotechenie">ранах</a> или <a href="#utoplenie">травмах от утопления</a> на территории Луны посетите <strong>2 паутинника</strong> или сдайте паутину либо необходимую траву.</li>
+ <li>Если недуг получен <strong>вне территории Луны</strong>, посетите <strong>3 паутинника</strong> или сдайте паутину либо необходимую траву. Сюда относятся недуги из 7дл, раны после боя с ястребом или куницей, отравления от предметов, травмы от утопления в водах туннелей или дальних водах.</li>
  </ul>
  <h2>Условия для котов на ИС</h2>
  <ul>
