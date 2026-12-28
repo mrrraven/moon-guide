@@ -78,12 +78,20 @@ function gallery(e){
  }).join('')}</div>`;
  return `<h2>Как выглядит в игре</h2>${cough?row(e.stage,'Кашель'):`<h3>Взрослый</h3>${row(e.stage,'Взрослый')}<h3>Котёнок</h3>${row(e.stage+4,'Котёнок')}`}`;
 }
+const trialRules={
+ kashel:'Лечение кашля доступно без требований. Напишите любому Лунному жрецу.',
+ perelomi:'Костоправ выдают без требований. Напишите любому Лунному жрецу.',
+ otravlenie:'Наберите минимум 5 баллов ИС. Напишите любому Лунному жрецу и приложите скриншот полученных баллов.',
+ krovotechenie:'Наберите минимум 5 баллов ИС. Напишите Верховному жрецу или его советнику и приложите скриншоты полученных баллов.',
+ utoplenie:'Наберите минимум 5 баллов ИС. Напишите Верховному жрецу или его советнику и приложите скриншоты полученных баллов.'
+};
 function request(e){
  const age=e.id==='perelomi', poison=e.id==='otravlenie', parasites=e.id==='blohi', kitten=poison||e.id==='kashel';
  return `<section class="request">
  <h2>К кому обратиться</h2><strong>${e.senior?senior:junior}</strong>
  ${priestLink}
  <p>Напишите в ЛС или ВК. Представьтесь и укажите текущий процент здоровья из игры. ${e.tell||''}</p>
+ ${trialRules[e.id]?`<details><summary>Условия для котов на ИС</summary><p>${trialRules[e.id]}</p></details>`:''}
  ${kitten?`<details><summary>Требования для котят</summary>${kittenRules}<p>Приложите скриншоты активности и БУ.</p></details>`:''}
  <details><summary>Составить запрос на лечение</summary>
  <form autocomplete="off">
@@ -93,9 +101,9 @@ function request(e){
  ${age?'<label>Возраст в лунах<input name="age" type="number" min="0" step="any" placeholder="Например, 12" required></label>':''}
  ${poison?'<label>Причина, если известна<input name="cause" maxlength="110" placeholder="Например, укус змеи"></label>':''}
  </div>
- <div class="fields"><label>Здоровье, %<input name="hp" type="number" step="any" min="0" max="100" placeholder="Например, 85" required></label></div>
- ${kitten?'<label class="check"><input name="kitten" type="checkbox">Мой персонаж — котёнок</label>':''}
- <p class="reminder" hidden>Приложите к сообщению скриншоты активности и боевых умений.</p>
+ <div class="fields"><label>Здоровье, %<input name="hp" type="number" step="any" min="0" max="100" placeholder="Например, 85" required></label>
+ ${trialRules[e.id]?`<label>Условия лечения<select name="status"><option value="default">Общие условия</option>${kitten?'<option value="kitten">Котёнок</option>':''}<option value="trial">Персонаж на ИС</option></select></label>`:''}</div>
+ <p class="reminder" hidden></p>
  <output></output><button class="btn">${icon('copy')}Скопировать запрос</button>
  <p class="hint">Отправьте скопированный текст жрецу в ЛС или ВК.</p></form>
  </details></section>`;
@@ -107,14 +115,16 @@ async function copy(value){
 function setupForm(e){
  const f=$('.request form');
  function preview(){
-  const kitten=f.elements.kitten?.checked;
   const data=new FormData(f), hp=data.get('hp'), age=data.get('age'), cause=data.get('cause')?.trim();
+  const kitten=data.get('status')==='kitten', trial=data.get('status')==='trial';
   const name=data.get('character').trim();
   const issue=data.get('pest')||(e.id==='utoplenie'?'Травмы от утопления':e.title);
-  f.querySelector('.reminder').hidden=!kitten;
-  $('output').textContent='Здравствуйте! Я '+(name||'[имя персонажа]')+(kitten?', котёнок':'')+'. У меня '+issue.toLowerCase()+'.'+
+  const reminder=f.querySelector('.reminder');
+  reminder.textContent=trial?trialRules[e.id]:kitten?'Приложите к сообщению скриншоты активности и боевых умений.':'';
+  reminder.hidden=!reminder.textContent;
+  $('output').textContent='Здравствуйте! Я '+(name||'[имя персонажа]')+(kitten?', котёнок':trial?', прохожу ИС':'')+'. У меня '+issue.toLowerCase()+'.'+
    (hp?' Здоровье — '+hp+'%.':'')+(cause?' Причина — '+cause+'.':'')+(age?' Возраст в лунах — '+age+'.':'')+
-   (kitten?' Прикладываю скриншоты активности и БУ.':'')+' Подскажите, пожалуйста, когда можно получить лечение?';
+   (kitten?' Прикладываю скриншоты активности и БУ.':'')+' Подскажите, пожалуйста, когда можно получить '+(trial&&e.id==='perelomi'?'костоправ':'лечение')+'?';
  }
  f.oninput=preview; preview();
  f.onsubmit=ev=>{ev.preventDefault();copy($('output').textContent)};
@@ -179,9 +189,14 @@ const priestPage=`<div class="priest-lead">
 const treatment=`<div class="eligibility">
  <div><h2>Кому доступно лечение</h2>
  <p>Если у вашего кота лунный запах, то начиная с должности ученика он получает лечение <strong>без дополнительных требований</strong>.</p>
- <p><strong>Для котов на ИС</strong> действуют отдельные условия. Одни недуги лечат бесплатно, другие — за <strong>5 баллов ИС</strong>. Уточните у жреца, сколько стоит лечение вашего недуга.</p>
  <p>Условия лечения <strong>для соседей</strong> пока уточняются. Соседям и переходящим одиночкам стоит заранее связаться с <a href="#priests">Лунными жрецами</a>.</p></div>
  <img src="assets/treatment.png" width="236" height="171" alt=""></div>
+ <h2>Условия для котов на ИС</h2>
+ <ul>
+ <li><strong>Без требований</strong> можно получить лечение от <a href="#kashel">кашля</a> и костоправ при <a href="#perelomi">переломе</a>. Напишите любому Лунному жрецу.</li>
+ <li>При <a href="#otravlenie">отравлении</a> наберите <strong>минимум 5 баллов ИС</strong>. Напишите любому Лунному жрецу и приложите скриншот полученных баллов.</li>
+ <li>При <a href="#krovotechenie">ранах</a> или <a href="#utoplenie">травмах от утопления</a> наберите <strong>минимум 5 баллов ИС</strong>. Напишите Верховному жрецу или его советнику и приложите скриншоты полученных баллов.</li>
+ </ul>
  <h2>Что требуется котятам</h2>
  <p>При <a href="#otravlenie">отравлении</a> и <a href="#kashel">кашле</a> проверьте три условия.</p>
  ${kittenRules}
@@ -194,7 +209,7 @@ const treatment=`<div class="eligibility">
  <p>Напишите в ЛС в игре или в ВК. Представьтесь и назовите недуг. В каждой карточке можно составить и скопировать запрос.</p>
  <ul>
  <li>Укажите, сколько процентов здоровья осталось. Это значение видно прямо в игре без модов.</li>
- <li>Если нужно подтвердить выполнение требований, приложите скриншоты активности и боевых умений.</li>
+ <li>Для котят при кашле и отравлении приложите скриншоты активности и боевых умений. Для котов на ИС при отравлении, ранах и травмах от утопления приложите скриншоты полученных баллов.</li>
  <li>При переломе укажите возраст персонажа. При отравлении сообщите причину, если она известна.</li>
  </ul>
  ${rules}`;
