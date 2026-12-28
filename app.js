@@ -85,6 +85,13 @@ const trialRules={
  krovotechenie:'Наберите минимум 5 баллов ИС. Напишите Верховному жрецу или его советнику и приложите скриншоты полученных баллов.',
  utoplenie:'Наберите минимум 5 баллов ИС. Напишите Верховному жрецу или его советнику и приложите скриншоты полученных баллов.'
 };
+const guestHerbs='Обратитесь к любому Лунному жрецу (ЛЖ) или ученику Луны (УЛ). Лечение доступно при наличии трав. При нехватке трав в первую очередь лечат котов племени Луны.';
+const guestInjuries='Лечение доступно от 80% здоровья. Обратитесь к Верховному жрецу (ВЖ) или его советнику (СВЖ).';
+const guestRules={
+ kashel:guestHerbs, otravlenie:guestHerbs,
+ krovotechenie:guestInjuries, utoplenie:guestInjuries,
+ perelomi:'Костоправы выдают без ограничений. Напишите любому Лунному жрецу (ЛЖ).'
+};
 function request(e){
  const age=e.id==='perelomi', poison=e.id==='otravlenie', parasites=e.id==='blohi', kitten=poison||e.id==='kashel';
  return `<section class="request">
@@ -92,6 +99,7 @@ function request(e){
  ${priestLink}
  <p>Напишите в ЛС или ВК. Представьтесь и укажите текущий процент здоровья из игры. ${e.tell||''}</p>
  ${trialRules[e.id]?`<details><summary>Условия для котов на ИС</summary><p>${trialRules[e.id]}</p></details>`:''}
+ ${guestRules[e.id]?`<details><summary>Условия для гостей ОВ</summary><p>${guestRules[e.id]}</p></details>`:''}
  ${kitten?`<details><summary>Требования для котят</summary>${kittenRules}<p>Приложите скриншоты активности и БУ.</p></details>`:''}
  <details><summary>Составить запрос на лечение</summary>
  <form autocomplete="off">
@@ -102,7 +110,10 @@ function request(e){
  ${poison?'<label>Причина, если известна<input name="cause" maxlength="110" placeholder="Например, укус змеи"></label>':''}
  </div>
  <div class="fields"><label>Здоровье, %<input name="hp" type="number" step="any" min="0" max="100" placeholder="Например, 85" required></label>
- ${trialRules[e.id]?`<label>Условия лечения<select name="status"><option value="default">Общие условия</option>${kitten?'<option value="kitten">Котёнок</option>':''}<option value="trial">Персонаж на ИС</option></select></label>`:''}</div>
+ ${trialRules[e.id]||guestRules[e.id]?`<label>Условия лечения<select name="status"><option value="default">Общие условия</option>
+ ${kitten?'<option value="kitten">Котёнок</option>':''}
+ ${trialRules[e.id]?'<option value="trial">Персонаж на ИС</option>':''}
+ ${guestRules[e.id]?'<option value="guest">Гость из ОВ</option>':''}</select></label>`:''}</div>
  <p class="reminder" hidden></p>
  <output></output><button class="btn">${icon('copy')}Скопировать запрос</button>
  <p class="hint">Отправьте скопированный текст жрецу в ЛС или ВК.</p></form>
@@ -116,15 +127,15 @@ function setupForm(e){
  const f=$('.request form');
  function preview(){
   const data=new FormData(f), hp=data.get('hp'), age=data.get('age'), cause=data.get('cause')?.trim();
-  const kitten=data.get('status')==='kitten', trial=data.get('status')==='trial';
+  const status=data.get('status'), kitten=status==='kitten', trial=status==='trial', guest=status==='guest';
   const name=data.get('character').trim();
   const issue=data.get('pest')||(e.id==='utoplenie'?'Травмы от утопления':e.title);
   const reminder=f.querySelector('.reminder');
-  reminder.textContent=trial?trialRules[e.id]:kitten?'Приложите к сообщению скриншоты активности и боевых умений.':'';
+  reminder.textContent=guest?guestRules[e.id]:trial?trialRules[e.id]:kitten?'Приложите к сообщению скриншоты активности и боевых умений.':'';
   reminder.hidden=!reminder.textContent;
-  $('output').textContent='Здравствуйте! Я '+(name||'[имя персонажа]')+(kitten?', котёнок':trial?', прохожу ИС':'')+'. У меня '+issue.toLowerCase()+'.'+
+  $('output').textContent='Здравствуйте! Я '+(name||'[имя персонажа]')+(guest?' из Озёрной Вселенной':kitten?', котёнок':trial?', прохожу ИС':'')+'. У меня '+issue.toLowerCase()+'.'+
    (hp?' Здоровье — '+hp+'%.':'')+(cause?' Причина — '+cause+'.':'')+(age?' Возраст в лунах — '+age+'.':'')+
-   (kitten?' Прикладываю скриншоты активности и БУ.':'')+' Подскажите, пожалуйста, когда можно получить '+(trial&&e.id==='perelomi'?'костоправ':'лечение')+'?';
+   (kitten?' Прикладываю скриншоты активности и БУ.':'')+' Подскажите, пожалуйста, когда можно получить '+((trial||guest)&&e.id==='perelomi'?'костоправ':'лечение')+'?';
  }
  f.oninput=preview; preview();
  f.onsubmit=ev=>{ev.preventDefault();copy($('output').textContent)};
@@ -189,8 +200,14 @@ const priestPage=`<div class="priest-lead">
 const treatment=`<div class="eligibility">
  <div><h2>Кому доступно лечение</h2>
  <p>Если у вашего кота лунный запах, то начиная с должности ученика он получает лечение <strong>без дополнительных требований</strong>.</p>
- <p>Условия лечения <strong>для соседей</strong> пока уточняются. Соседям и переходящим одиночкам стоит заранее связаться с <a href="#priests">Лунными жрецами</a>.</p></div>
+ <p>Племя Луны, племя Солнца и Морское племя относятся к <strong>Морской Вселенной (МВ)</strong>. Условия для соседей по МВ и переходящих одиночек уточняйте у <a href="#priests">Лунных жрецов</a>.</p></div>
  <img src="assets/treatment.png" width="236" height="171" alt=""></div>
+ <h2>Гости из Озёрной Вселенной (ОВ)</h2>
+ <ul>
+ <li><a href="#otravlenie">Отравление</a> и <a href="#kashel">кашель</a> лечат все Лунные жрецы (ЛЖ) и ученики Луны (УЛ) <strong>при наличии трав</strong>. Если трав мало, в первую очередь лечат котов племени Луны.</li>
+ <li>При <a href="#utoplenie">травмах от утопления</a> и <a href="#krovotechenie">ранах</a> лечение доступно <strong>от 80% здоровья</strong>. Обратитесь к Верховному жрецу (ВЖ) или его советнику (СВЖ).</li>
+ <li>При <a href="#perelomi">переломе</a> любой Лунный жрец выдаёт костоправ <strong>без ограничений</strong>.</li>
+ </ul>
  <h2>Условия для котов на ИС</h2>
  <ul>
  <li><strong>Без требований</strong> можно получить лечение от <a href="#kashel">кашля</a> и костоправ при <a href="#perelomi">переломе</a>. Напишите любому Лунному жрецу.</li>
