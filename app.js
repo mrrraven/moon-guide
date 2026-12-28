@@ -169,16 +169,20 @@ function profile(name,id,vk){
  <a class="vk-profile" href="${vk}" target="_blank" rel="noopener noreferrer" aria-label="${name} в ВК" title="${name} в ВК">ВК</a>
  </div>`;
 }
+const priestAdvisor=null;
+const moonStudents=[];
+const emptyRole=label=>`<div class="priest-contact role-empty">${icon('moon')}${label}</div>`;
 const priestPage=`<div class="priest-lead">
  <img src="assets/priests.png" width="498" height="293" alt="Эмблема Лунных жрецов">
+ <div class="priest-officers">
  <section><h2>Верховный жрец</h2>${profile('Счастливчик',269837,'https://vk.ru/humannmaggot')}</section>
+ <section><h2>Советник Верховного жреца</h2>${priestAdvisor?profile(...priestAdvisor):emptyRole('Должность пока свободна')}</section>
+ </div>
  </div>
  <h2>Жрецы отряда</h2>
  <div class="priest-list">${priestRoster.map(person=>profile(...person)).join('')}</div>
- <aside class="roster-notes" aria-label="Другие должности в отряде">
- <p><strong>Советник Верховного жреца</strong>Должность пока свободна.</p>
- <p><strong>Ученики Луны</strong>Сейчас в отряде нет учеников.</p>
- </aside>
+ <h2>Ученики Луны</h2>
+ <div class="priest-list">${moonStudents.map(person=>profile(...person)).join('')||emptyRole('Учеников пока нет')}</div>
  <p class="roster-note">Состав отряда можно сверить в <a href="https://catwar.net/blog31146" target="_blank" rel="noopener">блоге Лунных жрецов</a>.</p>
  <a class="btn" href="#lecenie">${icon('leaf')}Как проходит лечение</a>`;
 const treatment=`<div class="eligibility">
