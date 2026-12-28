@@ -46,8 +46,8 @@ $('#menu').onclick=ev=>{
  ev.stopPropagation();
  menu(!$('nav').classList.contains('open'));
 };
-const junior='Лунные жрецы или ученики Луны';
-const senior='Верховный жрец или его советник';
+const junior='Любой Лунный жрец';
+const senior='Верховный жрец (ВЖ) или его советник (СВЖ)';
 const art=e=>`<span aria-hidden="true" class="art art${entries.indexOf(e)}"></span>`;
 const bookmark=e=>`<button class="save icon" data-save="${e.id}" aria-pressed="${saved.has(e.id)}" title="${saved.has(e.id)?'Убрать из избранного':'В избранное'}" aria-label="Избранное · ${e.title}">${icon('bookmark')}</button>`;
 function card(e){
@@ -59,7 +59,7 @@ const norm=s=>s.toLowerCase().replaceAll('ё','е').replace(/[^a-zа-я0-9]+/g,'
 function filter(){
  const input=norm(q.value);
  const matches=entries.filter(e=>{
-  const hay=norm([e.title,e.desc,e.tags,e.first,e.sections.flat(2).join(' '),e.stage?(e.senior?senior:junior):''].join(' ').replace(/<[^>]*>/g,''));
+  const hay=norm([e.title,e.desc,e.tags,e.first,e.sections.flat(2).join(' '),e.senior?senior:junior].join(' ').replace(/<[^>]*>/g,''));
   return input.split(' ').every(t=>hay.includes(t));
  });
  $('#clear').hidden=!q.value;
@@ -79,16 +79,25 @@ function gallery(e){
  return `<h2>Как выглядит в игре</h2>${cough?row(e.stage,'Кашель'):`<h3>Взрослый</h3>${row(e.stage,'Взрослый')}<h3>Котёнок</h3>${row(e.stage+4,'Котёнок')}`}`;
 }
 function request(e){
- const age=e.id==='perelomi', poison=e.id==='otravlenie';
+ const age=e.id==='perelomi', poison=e.id==='otravlenie', parasites=e.id==='blohi', kitten=poison||e.id==='kashel';
  return `<section class="request">
  <h2>К кому обратиться</h2><strong>${e.senior?senior:junior}</strong>
- <p>${e.tell||'Сообщите, сколько процентов здоровья потерял персонаж.'}</p>
+ <p>Напишите в ЛС или ВК. Представьтесь и укажите процент здоровья. ${e.tell||''}</p>
+ ${kitten?`<details><summary>Требования для котят</summary>${kittenRules}<p>Приложите скриншоты активности и БУ.</p></details>`:''}
  <details><summary>Составить запрос на лечение</summary>
- <form><div class="fields">
- <label>Потеря здоровья, %<input name="hp" type="number" step="any" min="0" max="100" placeholder="Например, 15" ${poison?'':'required'}></label>
- ${age?'<label>Возраст, луны<input name="age" type="number" min="0" step="any" placeholder="Например, 12" required></label>':''}
- ${poison?'<label>Причина отравления<input name="cause" maxlength="110" placeholder="Например, укус змеи"></label>':''}
- </div><output></output><button class="btn">${icon('copy')}Скопировать запрос</button></form>
+ <form autocomplete="off">
+ <div class="fields">
+ <label>Имя персонажа<input name="character" required pattern=".*\\S.*" maxlength="70" placeholder="Ваше игровое имя"></label>
+ ${parasites?'<label>Паразиты<select name="pest"><option>Блохи</option><option>Клещи</option><option>Блохи и клещи</option></select></label>':''}
+ ${age?'<label>Возраст в лунах<input name="age" type="number" min="0" step="any" placeholder="Например, 12" required></label>':''}
+ ${poison?'<label>Причина, если известна<input name="cause" maxlength="110" placeholder="Например, укус змеи"></label>':''}
+ </div>
+ <div class="fields"><label>Здоровье, %<input name="hp" type="number" step="any" min="0" max="100" placeholder="Например, 85" required></label>
+ <label class="check"><input name="screens" type="checkbox">Не вижу проценты, приложу скриншоты</label></div>
+ ${kitten?'<label class="check"><input name="kitten" type="checkbox">Мой персонаж — котёнок</label>':''}
+ <p class="reminder" hidden></p>
+ <output></output><button class="btn">${icon('copy')}Скопировать запрос</button>
+ <p class="hint">Скопируется только текст. Отправьте его жрецу и добавьте нужные скриншоты в ЛС или ВК.</p></form>
  </details></section>`;
 }
 async function copy(value){
@@ -97,41 +106,83 @@ async function copy(value){
 }
 function setupForm(e){
  const f=$('.request form');
- if(!f)return;
  function preview(){
+  const fields=f.elements;
+  const screens=fields.screens.checked, kitten=fields.kitten?.checked;
+  fields.hp.disabled=screens;
   const data=new FormData(f), hp=data.get('hp'), age=data.get('age'), cause=data.get('cause')?.trim();
-  f.elements.hp.setCustomValidity(e.id==='otravlenie'&&!hp&&!cause?'Укажите причину или потерю здоровья.':'');
-  $('output').textContent='Здравствуйте! Нужна помощь. У персонажа '+(e.id==='utoplenie'?'травмы от утопления':e.title.toLowerCase())+'.'+(hp?' Потеря здоровья — '+hp+'%.':'')+(cause?' Причина — '+cause+'.':'')+(age?' Возраст в лунах — '+age+'.':'')+' Подскажите, пожалуйста, когда можно получить лечение?';
+  const name=data.get('character').trim();
+  const issue=data.get('pest')||(e.id==='utoplenie'?'Травмы от утопления':e.title);
+  const attachments=[];
+  if(screens)attachments.push('полоски здоровья и красной таблички, которая появляется при нажатии на полоску');
+  if(kitten)attachments.push('активности и боевых умений');
+  $('.reminder').hidden=!attachments.length;
+  $('.reminder').textContent='Приложите к сообщению скриншоты '+attachments.join(', а также ')+'.';
+  $('output').textContent='Здравствуйте! Я '+(name||'[имя персонажа]')+(kitten?', котёнок':'')+'. У меня '+issue.toLowerCase()+'.'+
+   (hp?' Здоровье — '+hp+'%.':'')+(cause?' Причина — '+cause+'.':'')+(age?' Возраст в лунах — '+age+'.':'')+
+   (screens&&kitten?' Прикладываю скриншоты полоски здоровья, красной таблички, активности и БУ.':
+    screens?' Прикладываю скриншоты полоски здоровья и красной таблички.':
+    kitten?' Прикладываю скриншоты активности и БУ.':'')+' Подскажите, пожалуйста, когда можно получить лечение?';
  }
  f.oninput=preview; preview();
  f.onsubmit=ev=>{ev.preventDefault();copy($('output').textContent)};
 }
 function detail(e){
  return `<div class="intro" style="--tone:${e.tone}">${art(e)}<h1>${e.title}</h1>${bookmark(e)}</div>
- <p class="first">${e.first}</p>${e.stage?request(e):''}
+ <p class="first">${e.first}</p>${request(e)}
  ${e.sections.map(([heading,...parts])=>'<h2>'+heading+'</h2>'+parts.map(p=>Array.isArray(p)?'<ul>'+p.map(t=>'<li>'+t+'</li>').join('')+'</ul>':'<p>'+p+'</p>').join('')).join('')}
  ${gallery(e)}<a class="btn" href="#lecenie">${icon('leaf')}Как проходит лечение</a>`;
 }
+const kittenRules=`<ol>
+ <li>Возраст от <b>1,5 лун</b>. Исключение по возрасту действует, если персонаж был перерождён, у него 4 или больше БУ либо активность от «Замечательнейшей». <a href="https://catwar.net/blog31146#" target="_blank" rel="noopener">Исключения в блоге</a></li>
+ <li>Активность «Улучшающаяся».</li>
+ <li>Боевые умения (БУ) «Задира».</li>
+</ol>`;
+const rules=`<section id="tribe">
+ <h2>Правила для членов племени</h2>
+ <ol class="rules">
+ <li><b>Помощь соплеменнику.</b> Не относите раненых, отравленных или грязных котов в Спящие Ели и дальше самостоятельно. Попросите больного написать Лунным жрецам в ЛС.</li>
+ <li><b>Сбор трав и мха.</b> Собирать их могут только Лунные жрецы. Если у кота вне отряда во рту травы или мох, по возможности остановите его и расспросите, куда и зачем он их несёт. Сообщите ВЖ или СВЖ, приложите скриншот и напишите о нарушителе в блог «Завет Матери-Луны».</li>
+ <li><b>Обычные мыши.</b> Если были пойманы обычные мыши, сообщите о проступке ВЖ или СВЖ и напишите в блог «Завет Матери-Луны».</li>
+ <li><b>Право на помощь.</b> Каждый покалеченный или грязный лунный кот имеет право на лечение или чистку при выполнении условий.</li>
+ <li><b>Самостоятельное лечение.</b> Если вы не состоите в отряде Лунных жрецов, вам запрещено лечить себя и других игроков.</li>
+ <li><b>Доставка ресурсов.</b> Все целебные ресурсы, добытые при нырянии, в расщелинах или другим способом, необходимо доставить в Спящие Ели. За хранение дольше суток или случайную порчу по вашей вине последует наказание.</li>
+ <li><b>Сохранность запасов.</b> Умышленная порча или уничтожение травяных запасов — одно из самых серьёзных нарушений законов племени. За него предусмотрено максимально суровое наказание.</li>
+ </ol></section>`;
+const treatment=`<div class="eligibility">
+ <div><h2>Кому доступно лечение</h2>
+ <p>Лечение получают коты с лунным запахом. Для переходящих одиночек и изгнанников его предоставляют только в исключительных случаях.</p>
+ <p>С должности ученика и старше лечение доступно <strong>без дополнительных требований</strong>.</p></div>
+ <img src="assets/treatment.png" width="236" height="171" alt=""></div>
+ <h2>Что требуется котятам</h2>
+ <p>При <a href="#otravlenie">отравлении</a> и <a href="#kashel">кашле</a> проверьте три условия.</p>
+ ${kittenRules}
+ <p>При <a href="#perelomi">переломах</a> костоправы выдают всем пострадавшим. Лечение от <a href="#blohi">блох и клещей</a> доступно только с должности ученика.</p>
+ <h2>Как обратиться за помощью</h2>
+ <p class="first">Сначала прочитайте карточку своего недуга. После боя или падения проверьте, нет ли <a href="#krovotechenie">кровотечения</a>. При кровотечении каждый переход и любое действие, кроме вылизывания, отнимают здоровье.</p>
+ <div class="contacts"><section><h3>${junior}</h3><p><a href="#otravlenie">Отравление</a>, <a href="#kashel">кашель</a> и <a href="#perelomi">переломы</a>.</p></section>
+ <section><h3>${senior}</h3><p><a href="#krovotechenie">Раны и кровотечение</a>, <a href="#utoplenie">травмы от утопления</a>, <a href="#blohi">блохи и клещи</a>.</p></section></div>
+ <p>Напишите в ЛС в игре или в ВК. Представьтесь и назовите недуг. В каждой карточке можно составить и скопировать запрос.</p>
+ <ul>
+ <li>Укажите процент здоровья. Если его не видно, приложите скриншоты полоски здоровья и красной таблички, которая появляется при нажатии на полоску.</li>
+ <li>Если нужно подтвердить выполнение требований, приложите скриншоты активности и боевых умений.</li>
+ <li>При переломе укажите возраст персонажа. При отравлении сообщите причину, если она известна.</li>
+ </ul>
+ ${rules}`;
 const extra={
- lecenie:['Как проходит лечение',`<p class="first">В Племени Луны лечением занимаются разные персонажи. Проверьте, кому написать, прежде чем отправляться за помощью.</p>
- <h2>1. Проверьте состояние</h2><p>После боя или падения сначала исключите <a href="#krovotechenie">кровотечение</a>. Пока оно продолжается, переходы и любые действия, кроме вылизывания, отнимают здоровье.</p>
- <h2>2. Выберите, к кому обратиться</h2>
- <h3>${junior}</h3><p><a href="#otravlenie">Отравление</a>, <a href="#kashel">кашель</a> и <a href="#perelomi">переломы</a>.</p>
- <h3>${senior}</h3><p><a href="#krovotechenie">Раны и кровотечение</a>, <a href="#utoplenie">травмы от утопления</a>.</p>
- <h2>3. Напишите жрецу</h2><p>Назовите недуг и процент потерянного здоровья. При переломе добавьте возраст персонажа, а при отравлении вместо процента можно назвать причину. В карточке недуга можно составить и скопировать сообщение для игры.</p>
- <h2>4. Следуйте указаниям жреца</h2><p>Если вы получили костоправ, уточните время снятия. <a href="#perelomi">Как пользоваться костоправом</a></p>`],
- about:['О справочнике',`<p>Здесь собраны игровые правила лечения персонажей Племени Луны. В основу справочника легла <a href="https://refresher.carrd.co/" target="_blank" rel="noopener">памятка болезней и недугов</a>. Из неё же взяты изображения стадий.</p>
+ lecenie:['Как проходит лечение',treatment],
+ about:['О справочнике',`<p>Здесь собраны игровые правила лечения персонажей Племени Луны. В основу справочника легла <a href="https://refresher.carrd.co/" target="_blank" rel="noopener">памятка болезней и недугов</a>. Из неё же взяты изображения стадий. Условия лечения и правила племени приведены по <a href="https://catwar.net/blog31146#" target="_blank" rel="noopener">материалам племени</a>.</p>
  <h2>К кому обратиться за уточнениями</h2><p>Авторка памятки — Лужесветик (1559816).</p><p>Верховный совет — Крошечный Камешек (1457725).</p>
  <h2>Как пользоваться</h2><p>Нажмите / для быстрого поиска. Закладка на карточке добавляет её в избранное на этом устройстве. Ссылку на статью можно скопировать и отправить соплеменникам.</p><p>Текст запроса создаётся в браузере. Отправьте его жрецу самостоятельно в игре.</p>`]
 };
 function route(){
  const id=location.hash.slice(1), e=entries.find(item=>item.id===id);
- const fav=id==='favorites', more=Object.hasOwn(extra,id)?extra[id]:null;
+ const fav=id==='favorites', more=id==='rules'?extra.lecenie:Object.hasOwn(extra,id)?extra[id]:null;
  const main=!e&&!more&&!fav;
  home.hidden=!main; page.hidden=main;
  menu(false);
  document.querySelectorAll('nav a').forEach(a=>{
-  if(a.hash===(fav?'#favorites':id==='lecenie'?'#lecenie':'#home'))a.setAttribute('aria-current','page');
+  if(a.hash===(fav?'#favorites':more===extra.lecenie?'#lecenie':'#home'))a.setAttribute('aria-current','page');
   else a.removeAttribute('aria-current');
  });
  const title=e?.title||more?.[0]||(fav?'Избранное':'Болезни и недуги');
@@ -145,7 +196,7 @@ function route(){
    (e?detail(e):`<h1>${title}</h1>${fav?favorites:more[1]}`);
   if(e)setupForm(e);
  }
- window.scrollTo(0,0);
+ if(id==='rules')$('#tribe').scrollIntoView();else window.scrollTo(0,0);
 }
 document.addEventListener('click',ev=>{
  const target=ev.target;
