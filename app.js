@@ -152,23 +152,34 @@ const rules=`<section id="tribe">
  </ol></section>`;
 const priestLink=`<a class="priest-link" href="#priests">${icon('paw')}Список Лунных жрецов</a>`;
 const priestRoster=[
- ['Звездочёт',1605294],['Улиточка',1560108],['Иолит',1360951],
- ['Чадящий Мох',1675165],['Подражающеосьминог',1680761],['Слёзы Иволги',1683668],
- ['Кариама',1501279],['Банановый Обжора',1471668],['Вороняжка',1615756]
+ ['Звездочёт',1605294,'https://vk.com/combat_lunch_boxing'],
+ ['Улиточка',1560108,'https://vk.com/ghnh924'],
+ ['Иолит',1360951,'https://vk.com/id624287762'],
+ ['Чадящий Мох',1675165,'https://vk.com/roy1601'],
+ ['Подражающеосьминог',1680761,'https://vk.com/sterletsss'],
+ ['Слёзы Иволги',1683668,'https://vk.ru/luminophorrrr'],
+ ['Кариама',1501279,'https://vk.ru/sl130666'],
+ ['Банановый Обжора',1471668,'https://vk.ru/id635394789'],
+ ['Вороняжка',1615756,'https://vk.ru/id86607372']
 ];
-function profile(name,id){
- return `<a class="cat-profile" href="https://catwar.net/cat${id}" target="_blank" rel="noopener">
- <span><b>${name}</b><small>ID ${id}</small></span>
- <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M7 5h12v12"/></svg></a>`;
+function profile(name,id,vk){
+ return `<div class="priest-contact">
+ <a class="cat-profile" href="https://catwar.net/cat${id}" target="_blank" rel="noopener" title="Профиль в CatWar">
+ <span><b>${name}</b><small>ID ${id} ↗</small></span></a>
+ <a class="vk-profile" href="${vk}" target="_blank" rel="noopener noreferrer" aria-label="${name} в ВК" title="${name} в ВК">ВК</a>
+ </div>`;
 }
 const priestPage=`<div class="priest-lead">
  <img src="assets/priests.png" width="498" height="293" alt="Эмблема Лунных жрецов">
- <section><h2>Верховный жрец</h2>${profile('Счастливчик',269837)}
- <p>Сейчас у Верховного жреца нет советника.</p></section>
+ <section><h2>Верховный жрец</h2>${profile('Счастливчик',269837,'https://vk.ru/humannmaggot')}</section>
  </div>
  <h2>Жрецы отряда</h2>
- <div class="priest-list">${priestRoster.map(([name,id])=>profile(name,id)).join('')}</div>
- <p class="roster-note">Учеников Луны сейчас нет. Состав отряда можно сверить в <a href="https://catwar.net/blog31146" target="_blank" rel="noopener">блоге Лунных жрецов</a>.</p>
+ <div class="priest-list">${priestRoster.map(person=>profile(...person)).join('')}</div>
+ <aside class="roster-notes" aria-label="Другие должности в отряде">
+ <p><strong>Советник Верховного жреца</strong>Должность пока свободна.</p>
+ <p><strong>Ученики Луны</strong>Сейчас в отряде нет учеников.</p>
+ </aside>
+ <p class="roster-note">Состав отряда можно сверить в <a href="https://catwar.net/blog31146" target="_blank" rel="noopener">блоге Лунных жрецов</a>.</p>
  <a class="btn" href="#lecenie">${icon('leaf')}Как проходит лечение</a>`;
 const treatment=`<div class="eligibility">
  <div><h2>Кому доступно лечение</h2>

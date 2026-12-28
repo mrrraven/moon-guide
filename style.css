@@ -228,15 +228,22 @@ input:disabled{opacity:.5}
 .priest-lead{display:grid;grid-template-columns:1.12fr 1fr;align-items:center;gap:24px;margin:24px 0;padding:20px 28px 20px 16px;background:radial-gradient(ellipse at 20% 50%,#d4907030,transparent 60%),var(--panel);border:1px solid var(--line);border-radius:18px}
 .priest-lead img{display:block;width:100%;height:auto}
 #page .priest-lead h2{margin:0 0 14px}
-.reader .priest-lead p,.reader .roster-note{font-size:14px;color:var(--muted);line-height:1.55;margin:14px 0 0}
+.reader .roster-note{font-size:14px;color:var(--muted);line-height:1.55;margin:14px 0 0}
 .priest-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.cat-profile{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:14px 15px;justify-content:space-between;gap:4px;overflow-wrap:anywhere}
-.cat-profile:hover{border-color:var(--accent)}
-.cat-profile svg{color:var(--accent)}
-.cat-profile b{font-weight:700;font-size:15px}
+.priest-contact{display:flex;align-items:center;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding-right:10px;gap:5px}
+.priest-contact:focus-within,.priest-contact:hover{border-color:var(--accent)}
+.cat-profile{padding:14px 0 14px 13px;min-width:0;flex:1;align-self:stretch;overflow-wrap:anywhere}
+.cat-profile b{font-weight:700;font-size:14px}
 .cat-profile small{display:block;font-size:13px;color:var(--muted);margin-top:3px}
-.priest-lead .cat-profile{background:var(--field)}
+.priest-lead .priest-contact{background:var(--field)}
 .priest-lead b{font-size:18px;color:var(--accent)}
+.vk-profile{justify-content:center;flex:none;width:40px;height:40px;border-radius:11px;font-weight:700;font-size:14px;background:#82b5ff20;color:#b0d0ff}
+[data-theme=light] .vk-profile{color:#235799;background:#e2efff}
+.vk-profile:hover,[data-theme=light] .vk-profile:hover{color:white;background:#246bc5}
+.roster-notes{display:grid;grid-template-columns:1fr 1fr;gap:18px;border-block:1px solid var(--line);margin-top:24px;padding:18px 0}
+.reader .roster-notes p{margin:0;padding-left:21px;position:relative;font-size:14px;color:var(--muted);line-height:1.55}
+.roster-notes p::before{content:'✦';position:absolute;left:0;color:var(--accent)}
+.roster-notes strong{display:block;color:var(--text);margin-bottom:4px}
 @media(min-width:821px) and (max-width:1090px){
  .top{gap:15px}
  nav{gap:16px;font-size:13px}
@@ -249,5 +256,6 @@ input:disabled{opacity:.5}
  .priest-lead{display:block;padding:14px 18px 18px;margin:17px 0}
  .priest-lead img{width:min(100%,300px);margin:0 auto 15px}
  .priest-list{grid-template-columns:1fr;gap:9px}
- .cat-profile{padding:11px 15px}
+ .cat-profile{padding:11px 0 11px 15px}
+ .roster-notes{grid-template-columns:1fr}
 }
