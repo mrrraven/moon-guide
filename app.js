@@ -82,6 +82,7 @@ function request(e){
  const age=e.id==='perelomi', poison=e.id==='otravlenie', parasites=e.id==='blohi', kitten=poison||e.id==='kashel';
  return `<section class="request">
  <h2>К кому обратиться</h2><strong>${e.senior?senior:junior}</strong>
+ ${priestLink}
  <p>Напишите в ЛС или ВК. Представьтесь и укажите процент здоровья. ${e.tell||''}</p>
  ${kitten?`<details><summary>Требования для котят</summary>${kittenRules}<p>Приложите скриншоты активности и БУ.</p></details>`:''}
  <details><summary>Составить запрос на лечение</summary>
@@ -149,6 +150,26 @@ const rules=`<section id="tribe">
  <li><b>Доставка ресурсов.</b> Все целебные ресурсы, добытые при нырянии, в расщелинах или другим способом, необходимо доставить в Спящие Ели. За хранение дольше суток или случайную порчу по вашей вине последует наказание.</li>
  <li><b>Сохранность запасов.</b> Умышленная порча или уничтожение травяных запасов — одно из самых серьёзных нарушений законов племени. За него предусмотрено максимально суровое наказание.</li>
  </ol></section>`;
+const priestLink=`<a class="priest-link" href="#priests">${icon('paw')}Список Лунных жрецов</a>`;
+const priestRoster=[
+ ['Звездочёт',1605294],['Улиточка',1560108],['Иолит',1360951],
+ ['Чадящий Мох',1675165],['Подражающеосьминог',1680761],['Слёзы Иволги',1683668],
+ ['Кариама',1501279],['Банановый Обжора',1471668],['Вороняжка',1615756]
+];
+function profile(name,id){
+ return `<a class="cat-profile" href="https://catwar.net/cat${id}" target="_blank" rel="noopener">
+ <span><b>${name}</b><small>ID ${id}</small></span>
+ <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M7 5h12v12"/></svg></a>`;
+}
+const priestPage=`<div class="priest-lead">
+ <img src="assets/priests.png" width="498" height="293" alt="Эмблема Лунных жрецов">
+ <section><h2>Верховный жрец</h2>${profile('Счастливчик',269837)}
+ <p>Сейчас у Верховного жреца нет советника.</p></section>
+ </div>
+ <h2>Жрецы отряда</h2>
+ <div class="priest-list">${priestRoster.map(([name,id])=>profile(name,id)).join('')}</div>
+ <p class="roster-note">Учеников Луны сейчас нет. Состав отряда можно сверить в <a href="https://catwar.net/blog31146" target="_blank" rel="noopener">блоге Лунных жрецов</a>.</p>
+ <a class="btn" href="#lecenie">${icon('leaf')}Как проходит лечение</a>`;
 const treatment=`<div class="eligibility">
  <div><h2>Кому доступно лечение</h2>
  <p>Лечение получают коты с лунным запахом. Для переходящих одиночек и изгнанников его предоставляют только в исключительных случаях.</p>
@@ -162,6 +183,7 @@ const treatment=`<div class="eligibility">
  <p class="first">Сначала прочитайте карточку своего недуга. После боя или падения проверьте, нет ли <a href="#krovotechenie">кровотечения</a>. При кровотечении каждый переход и любое действие, кроме вылизывания, отнимают здоровье.</p>
  <div class="contacts"><section><h3>${junior}</h3><p><a href="#otravlenie">Отравление</a>, <a href="#kashel">кашель</a> и <a href="#perelomi">переломы</a>.</p></section>
  <section><h3>${senior}</h3><p><a href="#krovotechenie">Раны и кровотечение</a>, <a href="#utoplenie">травмы от утопления</a>, <a href="#blohi">блохи и клещи</a>.</p></section></div>
+ ${priestLink}
  <p>Напишите в ЛС в игре или в ВК. Представьтесь и назовите недуг. В каждой карточке можно составить и скопировать запрос.</p>
  <ul>
  <li>Укажите процент здоровья. Если его не видно, приложите скриншоты полоски здоровья и красной таблички, которая появляется при нажатии на полоску.</li>
@@ -170,10 +192,11 @@ const treatment=`<div class="eligibility">
  </ul>
  ${rules}`;
 const extra={
+ priests:['Лунные жрецы',priestPage],
  lecenie:['Как проходит лечение',treatment],
  about:['О справочнике',`<p>Здесь собраны игровые правила лечения персонажей Племени Луны. В основу справочника легла <a href="https://refresher.carrd.co/" target="_blank" rel="noopener">памятка болезней и недугов</a>. Из неё же взяты изображения стадий. Условия лечения и правила племени приведены по <a href="https://catwar.net/blog31146#" target="_blank" rel="noopener">материалам племени</a>.</p>
  <h2>Кто работал над памяткой</h2>
- <p>Автор первой памятки — <strong><a href="https://catwar.net/cat1559816" target="_blank" rel="noopener">Лужесветик</a></strong> [1559816].</p>
+ <p>Автор первой памятки — <strong>Лужесветик</strong> [1559816].</p>
  <p>Над переработкой памятки работала <strong><a href="https://catwar.net/cat1712469" target="_blank" rel="noopener">Хрипуша</a></strong> [1712469].</p>
  <h2>Верховный совет</h2>
  <p>Верховный жрец — <strong><a href="https://catwar.net/cat269837" target="_blank" rel="noopener">Счастливчик</a></strong> [269837]. К нему можно обратиться за уточнениями.</p>
@@ -186,7 +209,7 @@ function route(){
  home.hidden=!main; page.hidden=main;
  menu(false);
  document.querySelectorAll('nav a').forEach(a=>{
-  if(a.hash===(fav?'#favorites':more===extra.lecenie?'#lecenie':'#home'))a.setAttribute('aria-current','page');
+  if(a.hash===(fav?'#favorites':id==='priests'?'#priests':more===extra.lecenie?'#lecenie':'#home'))a.setAttribute('aria-current','page');
   else a.removeAttribute('aria-current');
  });
  const title=e?.title||more?.[0]||(fav?'Избранное':'Болезни и недуги');

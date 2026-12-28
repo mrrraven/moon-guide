@@ -222,3 +222,32 @@ input:disabled{opacity:.5}
  .contacts h3{line-height:1.4}
 }
 #notice{pointer-events:none}
+.priest-link{width:fit-content;color:var(--accent);font-size:15px;gap:8px;margin:12px 0}
+.priest-link:hover{text-decoration:underline;text-underline-offset:4px}
+.priest-link svg{width:16px}
+.priest-lead{display:grid;grid-template-columns:1.12fr 1fr;align-items:center;gap:24px;margin:24px 0;padding:20px 28px 20px 16px;background:radial-gradient(ellipse at 20% 50%,#d4907030,transparent 60%),var(--panel);border:1px solid var(--line);border-radius:18px}
+.priest-lead img{display:block;width:100%;height:auto}
+#page .priest-lead h2{margin:0 0 14px}
+.reader .priest-lead p,.reader .roster-note{font-size:14px;color:var(--muted);line-height:1.55;margin:14px 0 0}
+.priest-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cat-profile{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:14px 15px;justify-content:space-between;gap:4px;overflow-wrap:anywhere}
+.cat-profile:hover{border-color:var(--accent)}
+.cat-profile svg{color:var(--accent)}
+.cat-profile b{font-weight:700;font-size:15px}
+.cat-profile small{display:block;font-size:13px;color:var(--muted);margin-top:3px}
+.priest-lead .cat-profile{background:var(--field)}
+.priest-lead b{font-size:18px;color:var(--accent)}
+@media(min-width:821px) and (max-width:1090px){
+ .top{gap:15px}
+ nav{gap:16px;font-size:13px}
+ nav a{gap:6px}
+ .brand{font-size:20px}
+}
+@media(min-width:821px) and (max-width:940px){nav svg{display:none}}
+@media(max-width:805px){.priest-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){
+ .priest-lead{display:block;padding:14px 18px 18px;margin:17px 0}
+ .priest-lead img{width:min(100%,300px);margin:0 auto 15px}
+ .priest-list{grid-template-columns:1fr;gap:9px}
+ .cat-profile{padding:11px 15px}
+}
