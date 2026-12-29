@@ -8,7 +8,7 @@
   <meta name="description" content="Игровая памятка Племени Луны. Как распознать недуг у персонажа, что делать и к кому обратиться за лечением.">
   <link rel="icon" href="assets/moon.svg">
   <link rel="preload" href="assets/fonts/lora-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=8">
+  <link rel="stylesheet" href="style.css?v=9">
   <script>try {if(localStorage.getItem('moon-theme')==='light')document.documentElement.dataset.theme='light'}catch{}</script>
   <script defer src="content.js?v=6"></script>
   <script defer src="status-icons.js"></script>
@@ -40,7 +40,7 @@
           <input type="search" aria-label="Опишите, что случилось с котом" placeholder="Что случилось с вашим котом?" autocomplete="off" id="q" maxlength="180" enterkeyhint="search" aria-controls="matches">
           <kbd>/</kbd><button id="clear" data-icon="close" class="icon" aria-label="Очистить поиск" hidden></button>
         </div>
-        <div class="suggestions" aria-label="Примеры поиска"><button data-example>Упал со скалы</button><button data-example>Укусила змея</button><button data-example>Пил из лужи</button></div>
+        <div class="suggestions" aria-label="Примеры поиска"><span>например:</span><button data-example>Упал со скалы</button><button data-example>Укусила змея</button><button data-example>Пил из лужи</button></div>
       </div>
       <noscript>Для поиска и просмотра карточек включите JavaScript или откройте <a href="https://refresher.carrd.co/">исходную памятку</a>.</noscript>
       <section class="grid" id="matches" aria-label="Список недугов" aria-live="polite"></section>

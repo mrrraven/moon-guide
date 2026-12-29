@@ -297,7 +297,8 @@ input:disabled{opacity:.5}
 
 /* Подбор по ситуации */
 .hero{padding-bottom:26px}
-.suggestions{display:flex;justify-content:center;gap:18px;margin-top:11px;font-size:13px;color:var(--label)}
+.suggestions{display:flex;align-items:baseline;flex-wrap:wrap;justify-content:center;gap:18px;margin-top:11px;font-size:13px;color:var(--label)}
+.suggestions span{color:var(--muted)}
 .suggestions button{border-bottom:1px dashed var(--border);padding:1px 0}
 .suggestions button:is(:hover,:focus-visible){border-color:currentColor}
 .results{max-width:740px;margin:0 auto;grid-template-columns:1fr;gap:12px}
