@@ -256,7 +256,7 @@ const priestPage=`<div class="priest-lead">
 const treatment=`
  <div class="vignette treatment-header">
   <div><h1>Как проходит лечение</h1>
-  <p>Выберите свою группу, чтобы узнать условия лечения. После боя или падения сначала проверьте, нет ли <a href="#krovotechenie">кровотечения</a>.</p></div>
+  <p>Выберите свою группу, чтобы узнать условия лечения.</p></div>
   <img src="assets/treatment.png" width="236" height="171" alt="">
  </div>
  <div class="columns">
