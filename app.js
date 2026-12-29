@@ -230,18 +230,9 @@ const priestRoster=[
  ['Банановый Обжора',1471668,'https://vk.ru/id635394789'],
  ['Вороняжка',1615756,'https://vk.ru/id86607372']
 ];
-// Личные знаки привязаны к ID, чтобы порядок в списке можно было менять.
-const priestSigns={
- 269837:['lucky','#ffbc83'],1605294:['astro','#ffcc88'],1560108:['snail','#ff9e96'],
- 1360951:['iolite','#c49aff'],1675165:['moss','#aad781'],1680761:['octopus','#db9ee4'],
- 1683668:['tear','#80d7f2'],1501279:['bird','#ffad7c'],1471668:['banana','#f4d26c'],
- 1615756:['feather','#a9b8ff']
-};
 function profile(name,id,vk){
- const [sign,tint]=priestSigns[id]||['astro','#ffcc88'];
- return `<div class="priest-contact" style="--tint:${tint}">
+ return `<div class="priest-contact">
  <a class="cat-profile" href="https://catwar.net/cat${id}" target="_blank" rel="noopener" title="Профиль в CatWar">
- <svg class="personal-sign" viewBox="0 0 56 56" aria-hidden="true"><use href="#${sign}"/></svg>
  <b>${name}</b></a>
  <button type="button" class="copy-id" data-copy-id="${id}" aria-label="Скопировать ID · ${name}" title="Скопировать ID">ID ${id} ${icon('copy')}</button>
  <a class="vk-profile" href="${vk}" target="_blank" rel="noopener noreferrer" aria-label="${name} в ВК" title="${name} в ВК">ВК</a>
@@ -251,16 +242,13 @@ const priestAdvisor=null;
 const moonStudents=[];
 const emptyRole=label=>`<div class="priest-contact role-empty">${icon('moon')}${label}</div>`;
 const priestPage=`<div class="priest-lead">
- <img class="priest-emblem" src="assets/priests.png" width="498" height="293" alt="Эмблема Лунных жрецов">
- <div class="priest-heading"><h1>Лунные жрецы</h1>
- <p>При ранах, кровотечении, травмах от утопления, блохах или клещах напишите Верховному жрецу или его советнику.</p></div>
+ <img src="assets/priests.png" width="498" height="293" alt="Эмблема Лунных жрецов">
  <div class="priest-officers">
  <section><h2>Верховный жрец</h2>${profile('Счастливчик',269837,'https://vk.ru/humannmaggot')}</section>
  <section><h2>Советник Верховного жреца</h2>${priestAdvisor?profile(...priestAdvisor):emptyRole('Должность пока свободна')}</section>
  </div>
  </div>
  <h2 class="roster-title">Жрецы отряда</h2>
- <p class="roster-note">При кашле, отравлении или переломе можно обратиться к любому Лунному жрецу.</p>
  <div class="priest-list">${priestRoster.map(person=>profile(...person)).join('')}</div>
  <h2 class="roster-title">Ученики Луны</h2>
  <div class="priest-list">${moonStudents.map(person=>profile(...person)).join('')||emptyRole('Учеников пока нет')}</div>
@@ -346,7 +334,7 @@ function route(){
   const favorites=items.length?'<div class="grid">'+items.map(card).join('')+'</div>':'<div class="empty"><p>Здесь появятся карточки, которые вы отметите закладкой.</p><a class="btn" href="#home">Открыть справочник</a></div>';
   page.className=fav?'wrap favorites':id==='priests'?'reader roster':e||more===extra.lecenie?'reader guide':'reader';
   page.innerHTML=`<div class="actions"><a href="#home">${icon('back')}К справочнику</a>${fav?'':`<button id="share">${icon('link')}Скопировать ссылку</button>`}</div>`+
-   (e?detail(e):id==='priests'?priestPage:more===extra.lecenie?treatment:`<h1>${title}</h1>${fav?favorites:more[1]}`);
+   (e?detail(e):more===extra.lecenie?treatment:`<h1>${title}</h1>${fav?favorites:more[1]}`);
   if(e)setupForm(e);
  }
  if(id==='rules'){const rules=$('#tribe');rules.open=true;rules.scrollIntoView()}else window.scrollTo(0,0);
